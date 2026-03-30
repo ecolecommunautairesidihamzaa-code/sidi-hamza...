@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الإدارة - المدرسة الجماعاتية سيدي حمزة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin-styles.css">
+  <style>
+    .admin-panel header h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 2rem;
+    }
+    .videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .video-item, .photo-item { 
+      background: rgba(255,255,255,0.1); 
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--border-radius); 
+      box-shadow: var(--card-shadow); 
+      padding: 1.5rem;
+      transition: var(--transition);
+      position: relative;
+    }
+    .video-item:hover, .photo-item:hover { transform: translateY(-5px); }
+    .video-upload { 
+      display: flex; 
+      gap: 1rem; 
+      margin-bottom: 1rem; 
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.1);
+      padding: 1.5rem;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    input[type="file"] { 
+      padding: 0.75rem; 
+      border: 2px dashed rgba(59,130,246,0.5); 
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      flex: 1;
+    }
+    input[type="file"]::file-selector-button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+    .hidden { display: none; }
+    .search-container {
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .search-container input {
+      width: 100%; max-width: 400px;
+      padding: 0.75rem 1rem;
+      border: 2px solid rgba(59,130,246,0.3);
+      border-radius: 25px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      font-size: 1rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .search-container input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    select {
+      padding: 0.75rem;
+      border: 2px solid rgba(59,130,246,0.3);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      margin-left: 0.5rem;
+    }
+    select:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    [data-theme="dark"] .video-item, [data-theme="dark"] .video-upload, 
+    [data-theme="dark"] .photo-item { 
+      background: rgba(30,41,59,0.8); 
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-panel">
+    <header>
+      <h1><i class="fas fa-cog"></i> لوحة إدارة المدرسة</h1>
+      <button class="dark-toggle" aria-label="تبديل الوضع الليلي"><i class="fas fa-moon"></i></button>
+    </header>
+
+    <!-- Login Form -->
+    <div class="login-container">
+      <div id="loginForm" class="login-form">
+        <h2><i class="fas fa-shield-alt"></i> تسجيل الدخول الإداري</h2>
+        <div style="position: relative; margin-bottom: 1rem;">
+          <i class="fas fa-lock" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.7); font-size: 1.2rem; z-index: 2; direction: ltr;"></i>
+          <input type="password" id="adminPass" placeholder="أدخل كلمة المرور الإدارية" aria-label="كلمة المرور">
+        </div>
+        <button onclick="loginAdmin()"><i class="fas fa-sign-in-alt"></i> دخول</button>
+        <p id="loginError" style="display: none;">❌ كلمة المرور خاطئة!</p>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="adminDashboard" class="hidden">
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('videos', this)">
+          <i class="fas fa-video"></i> الفيديوهات
+        </button>
+        <button class="admin-tab" onclick="switchTab('photos', this)">
+          <i class="fas fa-images"></i> الصور
+        </button>
+        <button class="admin-tab" onclick="switchTab('emails', this)">
+          <i class="fas fa-envelope"></i> الرسائل
+        </button>
+        <button class="admin-tab" onclick="switchTab('bulk', this)">
+          <i class="fas fa-layer-group"></i> جماعي
+        </button>
+      </div>
+
+      <!-- Emails -->
+      <div id="emailsSection" class="admin-section">
+        <h3>رسائل التواصل</h3>
+        <div class="search-container">
+          <input type="text" id="emailSearch" placeholder="🔍 بحث في الرسائل" oninput="filterEmails()">
+        </div>
+        <div id="emailsGrid" class="emails-grid"></div>
+        <button onclick="clearAllEmails()" class="delete-all-btn">حذف الكل <i class="fas fa-trash"></i></button>
+      </div>
+
+      <!-- Videos -->
+      <div id="videosSection" class="admin-section active">
+        <div class="video-upload">
+          <input type="file" id="videoFile" accept="video/*" multiple>
+          <select id="videoCategory">
+            <option value="">فئة</option>
+            <option value="رياضة">🏃 رياضة</option>
+            <option value="ثقافة">📚 ثقافة</option>
+            <option value="دينية">🕌 دينية</option>
+            <option value="أنشطة">🎉 أنشطة</option>
+          </select>
+          <button onclick="uploadVideos()">رفع فيديوهات <i class="fas fa-upload"></i></button>
+        </div>
+        <h3>الفيديوهات</h3>
+        <div class="search-container">
+          <input type="text" id="videoSearch" placeholder="🔍 بحث" oninput="filterVideos()">
+        </div>
+        <div id="videosGrid" class="videos-grid"></div>
+      </div>
+
+      <!-- Photos -->
+      <div id="photosSection" class="admin-section">
+        <div class="video-upload">
+          <input type="file" id="photoFile" accept="image/*" multiple>
+          <select id="photoCategory">
+            <option value="">فئة</option>
+            <option value="رياضة">🏃 رياضة</option>
+            <option value="ثقافة">📚 ثقافة</option>
+            <option value="دينية">🕌 دينية</option>
+            <option value="أنشطة">🎉 أنشطة</option>
+          </select>
+          <button onclick="uploadPhotos()">رفع صور <i class="fas fa-upload"></i></button>
+        </div>
+        <h3>الصور</h3>
+        <div class="search-container">
+          <input type="text" id="photoSearch" placeholder="🔍 بحث" oninput="filterPhotos()">
+        </div>
+        <div id="photosGrid" class="photos-grid"></div>
+      </div>
+
+      <!-- Bulk Actions -->
+      <div id="bulkSection" class="admin-section">
+        <h3>عمليات جماعية</h3>
+        <div class="bulk-controls">
+          <button onclick="selectAllChecked()" class="bulk-btn">حدد الكل</button>
+          <button onclick="clearSelectionChecked()" class="bulk-btn">إلغاء</button>
+          <button onclick="bulkDeleteChecked()" class="bulk-btn danger">حذف محدد</button>
+          <button onclick="exportChecked()" class="bulk-btn">تصدير JSON</button>
+        </div>
+        <div id="bulkStats" class="bulk-stats">المحدد: <span id="selectedCount">0</span></div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script>
+      // Data
+      let videos = [], photos = [], emails = [], currentTab = 'videos';
+      const ADMIN_PASS = 'imrane@2009';
+
+      // Login
+      function loginAdmin() {
+        const pass = document.getElementById('adminPass').value;
+        if (pass === ADMIN_PASS) {
+          document.getElementById('loginForm').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          loadData();
+        } else {
+          document.getElementById('loginError').style.display = 'block';
+        }
+      }
+
+      // Load data from localStorage fallback
+      async function loadData() {
+        videos = JSON.parse(localStorage.getItem('schoolVideos')) || [];
+        photos = JSON.parse(localStorage.getItem('schoolPhotos')) || [];
+        emails = JSON.parse(localStorage.getItem('contactMessages')) || [];
+        refreshCurrentTab();
+      }
+
+      // Switch tabs
+      function switchTab(tab, btn) {
+        document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(tab + 'Section').classList.add('active');
+        currentTab = tab;
+        refreshCurrentTab();
+      }
+
+      function refreshCurrentTab() {
+        if (currentTab === 'videos') loadVideos();
+        else if (currentTab === 'photos') loadPhotos();
+        else if (currentTab === 'emails') loadEmails();
+      }
+
+      // Videos
+      function loadVideos() {
+        const grid = document.getElementById('videosGrid');
+        grid.innerHTML = videos.map((v, i) => `
+          <div class="video-item">
+            <video src="${v.path}" controls style="width:100%; border-radius:8px;"></video>
+            <div>
+              <input value="${v.title||''}" oninput="videos[${i}].title=this.value; saveData()" placeholder="عنوان">
+              <span>${v.category||''}</span>
+              <button onclick="deleteVideo(${i})" title="حذف"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        `).join('') || '<p>لا فيديوهات</p>';
+      }
+
+      function deleteVideo(i) {
+        if (confirm('حذف؟')) {
+          videos.splice(i,1);
+          saveData();
+          loadVideos();
+        }
+      }
+
+      function uploadVideos() {
+        const files = document.getElementById('videoFile').files;
+        const cat = document.getElementById('videoCategory').value;
+        Array.from(files).forEach(f => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            videos.push({path:e.target.result, title:f.name, category:cat});
+            saveData();
+          };
+          reader.readAsDataURL(f);
+        });
+        loadVideos();
+      }
+
+      // Photos similar...
+      function loadPhotos() {
+        const grid = document.getElementById('photosGrid');
+        grid.innerHTML = photos.map((p, i) => `
+          <div class="photo-item">
+            <img src="${p.path}" onclick="viewPhoto(${i})" style="width:100%;border-radius:8px;">
+            <div>
+              <input value="${p.title||''}" oninput="photos[${i}].title=this.value; saveData()" placeholder="عنوان">
+              <span>${p.category||''}</span>
+              <button onclick="deletePhoto(${i})" title="حذف"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        `).join('') || '<p>لا صور</p>';
+      }
+
+      function deletePhoto(i) {
+        if (confirm('حذف؟')) {
+          photos.splice(i,1);
+          saveData();
+          loadPhotos();
+        }
+      }
+
+      function uploadPhotos() {
+        const files = document.getElementById('photoFile').files;
+        const cat = document.getElementById('photoCategory').value;
+        Array.from(files).forEach(f => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            photos.push({path:e.target.result, title:f.name, category:cat});
+            saveData();
+          };
+          reader.readAsDataURL(f);
+        });
+        loadPhotos();
+      }
+
+      function viewPhoto(i) {
+        // Lightbox code
+        const img = photos[i].path;
+        const div = document.createElement('div');
+        div.innerHTML = `<div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.9);z-index:999;display:flex;align-items:center;justify-content:center;"><img src="${img}" style="max-width:90%;max-height:90%;border-radius:12px;"><button onclick="this.parentElement.remove()" style="position:absolute;top:20px;right:20px;background:#ef4444;color:white;border:none;padding:10px 15px;border-radius:50%;cursor:pointer;font-size:20px;">×</button></div>`;
+        document.body.appendChild(div);
+      }
+
+      // Emails
+      function loadEmails() {
+        const grid = document.getElementById('emailsGrid');
+        grid.innerHTML = emails.map((e, i) => `
+          <div class="email-item">
+            <div><strong>${e.name}</strong> <${e.email}></div>
+            <div>${e.timestamp}</div>
+            <div>${e.message}</div>
+            <button onclick="deleteEmail(${i})">حذف</button>
+          </div>
+        `).join('') || '<p>لا رسائل</p>';
+      }
+
+      function deleteEmail(i) {
+        emails.splice(i,1);
+        saveData();
+        loadEmails();
+      }
+
+      function clearAllEmails() {
+        if (confirm('حذف الكل؟')) {
+          emails = [];
+          saveData();
+          loadEmails();
+        }
+      }
+
+      // Search
+      function filterVideos() {
+        const q = document.getElementById('videoSearch').value.toLowerCase();
+        document.getElementById('videosGrid').innerHTML = videos.filter(v => v.title.toLowerCase().includes(q)).map(loadVideos()).join('') || '<p>لا نتائج</p>';
+      }
+
+      function filterPhotos() {
+        const q = document.getElementById('photoSearch').value.toLowerCase();
+        document.getElementById('photosGrid').innerHTML = photos.filter(p => p.title.toLowerCase().includes(q)).map(loadPhotos()).join('') || '<p>لا نتائج</p>';
+      }
+
+      function filterEmails() {
+        const q = document.getElementById('emailSearch').value.toLowerCase();
+        document.getElementById('emailsGrid').innerHTML = emails.filter(e => 
+          e.name.toLowerCase().includes(q) || e.message.toLowerCase().includes(q)
+        ).map(loadEmails()).join('') || '<p>لا نتائج</p>';
+      }
+
+      // Save
+      function saveData() {
+        localStorage.setItem('schoolVideos', JSON.stringify(videos));
+        localStorage.setItem('schoolPhotos', JSON.stringify(photos));
+        localStorage.setItem('contactMessages', JSON.stringify(emails));
+      }
+
+      // Bulk Actions (basic)
+      function selectAllChecked() { /* TODO */ alert('Bulk select ready'); }
+      function clearSelectionChecked() { /* TODO */ alert('Cleared'); }
+      function bulkDeleteChecked() { /* TODO */ alert('Bulk delete ready'); }
+      function exportChecked() { 
+        const data = {videos, photos, emails};
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'school-backup.json';
+        a.click();
+      }
+
+      // Dark mode
+      document.querySelector('.dark-toggle').onclick = () => {
+        document.body.toggleAttribute('data-theme');
+        localStorage.theme = document.body.hasAttribute('data-theme') ? 'dark' : 'light';
+      };
+
+      // Enter login
+      document.getElementById('adminPass').onkeypress = e => e.key === 'Enter' && loginAdmin();
+
+      // Init theme
+      if (localStorage.theme === 'dark') document.body.setAttribute('data-theme', 'dark');
+    </script>
+  </body>
+</html>

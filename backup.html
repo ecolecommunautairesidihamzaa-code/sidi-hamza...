@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><title>School Admin Backup</title></head>
+<body>
+<h1>Backup Admin Data</h1>
+<button onclick="backupData()">📥 Download Backup JSON</button>
+<pre id="preview"></pre>
+
+<script>
+function backupData() {
+  const data = {
+    videos: JSON.parse(localStorage.getItem('schoolVideos') || '[]'),
+    photos: JSON.parse(localStorage.getItem('schoolPhotos') || '[]'),
+    emails: JSON.parse(localStorage.getItem('contactMessages') || '[]'),
+    theme: localStorage.getItem('theme') || 'light'
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `school-admin-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  document.getElementById('preview').textContent = JSON.stringify(data, null, 2);
+}
+backupData(); // Auto-preview
+</script>
+</body>
+</html>
+

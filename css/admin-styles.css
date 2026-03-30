@@ -1,0 +1,67 @@
+/* Admin Bulk Actions - Professional Styles */
+.bulk-controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(255,255,255,0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+.bulk-btn {
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: 'Tajawal', sans-serif;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+}
+.bulk-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59,130,246,0.4);
+}
+.bulk-btn:active {
+  transform: translateY(0);
+}
+.bulk-btn.danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+}
+.bulk-btn.danger:hover {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  box-shadow: 0 8px 25px rgba(239,68,68,0.4);
+}
+.bulk-stats {
+  background: rgba(255,255,255,0.1);
+  padding: 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  color: #60a5fa;
+}
+.selected-count {
+  color: #10b981;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.bulk-checkbox {
+  transform: scale(1.2);
+  margin-left: 0.5rem;
+  accent-color: #3b82f6;
+}
+[data-theme="dark"] .bulk-controls,
+[data-theme="dark"] .bulk-stats {
+  background: rgba(30,41,59,0.8);
+}
+@media (max-width: 768px) {
+  .bulk-controls { flex-direction: column; gap: 0.5rem; }
+}
